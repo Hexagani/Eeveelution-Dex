@@ -1,6 +1,6 @@
 # Eeveelution Dex | Interactive 3D Evolution Guide
 
-**Live Demo:** `https://hexagani.github.io/Eeveelution-Dex/`  
+**Live Demo:** [https://hexagani.github.io/Eeveelution-Dex/](https://hexagani.github.io/Eeveelution-Dex/) 
 **Created by:** Hex ([Codename:Chaotix](https://github.com/hexagani))
 
 An interactive, mobile-first evolution companion for **OG Eevee and all 8 Eeveelutions** across both **Mainline Console** games and **Pokémon GO**.
