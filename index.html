@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mobile-first interactive 3D Eeveelution Dex with separate Mainline & Pokémon GO tracking, touch/hover elemental tricks, and 3D squad parade by Hex (Codename:Chaotix).">
+  <title>Eeveelution Dex | Codename:Chaotix Interactive Lab</title>
+  <style>
+    :root {
+      --bg-canvas: #110D1B;
+      --card-surface: #1E1730;
+      --card-elevated: #281F40;
+      --border-subtle: #352954;
+      --text-primary: #F8FAFC;
+      --text-muted: #CBD5E1;
+      --accent-purple: #8B5CF6;
+      --accent-cyan: #22D3EE;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 56px;
+      overflow-x: hidden;
+    }
+
+    /* High-Contrast Keyboard Focus Outlines (Accessibility) */
+    button:focus-visible,
+    a:focus-visible,
+    summary:focus-visible,
+    .sprite-stage:focus-visible {
+      outline: 2.5px solid var(--accent-cyan);
+      outline-offset: 3px;
+    }
+
+    /* Full-Screen Elemental Effect Canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1200;
+    }
+
+    /* Cross-Site Studio Nav Bar */
+    .studio-nav {
+      background: #0B0812;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 16px;
+      font-size: 12px;
+    }
+
+    .studio-nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .studio-tag {
+      color: var(--accent-purple);
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .studio-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .studio-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .studio-links a:hover {
+      color: var(--accent-cyan);
+    }
+
+    /* Sticky Mobile Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(17, 13, 27, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 16px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #FFFFFF;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dex-counter {
+      background: var(--card-elevated);
+      border: 1.5px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+      transition: all 0.4s ease;
+    }
+
+    /* Color Shift When All 9 Are Caught */
+    .dex-counter.complete {
+      background: linear-gradient(135deg, #FACC15 0%, #F472B6 50%, #A855F7 100%);
+      border-color: #FEF08A;
+      color: #110D1B;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.75);
+      transform: scale(1.06);
+    }
+
+    /* Two-Tap Destructive Safeguard Button */
+    .reset-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #FCA5A5;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .reset-btn:hover {
+      background: rgba(239, 68, 68, 0.28);
+      color: #FFFFFF;
+    }
+
+    .reset-btn.confirming {
+      background: #EF4444;
+      color: #FFFFFF;
+      border-color: #FEF08A;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.7);
+      animation: confirmPulse 0.7s ease-in-out infinite alternate;
+    }
+
+    @keyframes confirmPulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.05); }
+    }
+
+    .replay-btn {
+      display: none;
+      background: linear-gradient(135deg, #8B5CF6, #EC4899);
+      color: #FFFFFF;
+      border: 1px solid #F472B6;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(236, 72, 153, 0.45);
+      animation: replayPulse 1.8s ease-in-out infinite;
+    }
+
+    .replay-btn.visible {
+      display: inline-block;
+    }
+
+    @keyframes replayPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* ============================================================
+       TOP HERO BANNER — WIDE RESPONSIVE GROUP GIF
+       ============================================================ */
+    .group-banner {
+      margin: 18px 16px 6px;
+      background: linear-gradient(135deg, #1E1336 0%, #2C184D 50%, #17122B 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .group-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+    }
+
+    /* Responsive Wide Hero GIF (Scales for Mobile -> Wide Banner on Tablet/Desktop) */
+    .featured-gif-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .featured-group-gif {
+      width: 100%;
+      max-width: 100%;
+      height: 190px;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 14px;
+      border: 1.5px solid rgba(139, 92, 246, 0.65);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 18px rgba(139, 92, 246, 0.35);
+    }
+
+    @media (min-width: 640px) {
+      .featured-group-gif {
+        height: 250px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .featured-group-gif {
+        height: 300px;
+      }
+    }
+
+    /* Controls Section */
+    .controls {
+      padding: 16px;
+    }
+
+    /* Sleek Glare Mode Switcher */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      position: relative;
+      overflow: hidden;
+      min-height: 46px;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      border-radius: 10px;
+      background: linear-gradient(120deg, #23183B, #301E52, #23183B);
+      background-size: 200% 200%;
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.35s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .mode-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      transform: skewX(-20deg);
+      animation: idleSweep 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    #btn-go::after {
+      animation-delay: 1.6s;
+    }
+
+    @keyframes idleSweep {
+      0% { left: -120%; }
+      45%, 100% { left: 160%; }
+    }
+
+    #btn-console {
+      animation: consoleIdlePulse 3s ease-in-out infinite;
+    }
+
+    #btn-go {
+      animation: goIdlePulse 3s ease-in-out infinite 1.5s;
+    }
+
+    @keyframes consoleIdlePulse {
+      0%, 100% {
+        background-position: 0% 50%;
+        box-shadow: 0 0 8px rgba(139, 92, 246, 0.25);
+        transform: translateY(0px);
+      }
+      50% {
+        background-position: 100% 50%;
+        box-shadow: 0 0 16px rgba(139, 92, 246, 0.55);
+        transform: translateY(-1.5px);
+      }
+    }
+
+    @keyframes goIdlePulse {
+      0%, 100% {
+        background-position: 0% 50%;
+        box-shadow: 0 0 8px rgba(34, 211, 238, 0.2);
+        transform: translateY(0px);
+      }
+      50% {
+        background-position: 100% 50%;
+        box-shadow: 0 0 16px rgba(34, 211, 238, 0.5);
+        transform: translateY(-1.5px);
+      }
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
+      color: #FFFFFF;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.65);
+    }
+
+    #btn-console:hover {
+      background: linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%);
+      color: #090D16;
+      border-color: #67E8F9;
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.8);
+      transform: translateY(-2px) scale(1.015);
+    }
+
+    #btn-go:hover {
+      background: linear-gradient(135deg, #F59E0B 0%, #EC4899 100%);
+      color: #FFFFFF;
+      border-color: #FDE047;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.8);
+      transform: translateY(-2px) scale(1.015);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-pill {
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--card-surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill.active,
+    .filter-pill:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      background: var(--card-elevated);
+    }
+
+    /* Responsive Card Grid */
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      padding: 0 16px;
+    }
+
+    .eevee-card {
+      background: var(--card-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+    }
+
+    .eevee-card:hover,
+    .eevee-card.touch-active {
+      transform: translateY(-6px) scale(1.01);
+      border-color: var(--type-color, var(--accent-cyan));
+      background: linear-gradient(165deg, var(--type-tint, rgba(139, 92, 246, 0.16)) 0%, var(--card-surface) 75%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 22px var(--type-glow, rgba(139, 92, 246, 0.35));
+    }
+
+    .eevee-card.caught {
+      border-color: var(--type-color, var(--accent-cyan));
+      box-shadow: 0 0 18px var(--type-glow, rgba(139, 92, 246, 0.28));
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .type-badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--type-color, #FFFFFF);
+      border: 1px solid var(--type-color, var(--border-subtle));
+    }
+
+    .catch-order-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      margin-left: 6px;
+    }
+
+    .track-btn {
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 2;
+    }
+
+    .track-btn:hover {
+      border-color: var(--type-color);
+      color: #FFFFFF;
+    }
+
+    .eevee-card.caught .track-btn {
+      background: var(--type-color, var(--accent-cyan));
+      color: #110D1B;
+      border-color: transparent;
+      box-shadow: 0 0 12px var(--type-glow);
+    }
+
+    .name-sprite-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      min-height: 82px;
+    }
+
+    .eevee-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: #FFFFFF;
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+    }
+
+    .trick-caption {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--type-color);
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .eevee-card:hover .eevee-name,
+    .eevee-card.touch-active .eevee-name {
+      color: var(--type-color);
+      text-shadow: 0 0 14px var(--type-glow);
+    }
+
+    /* Sprite Stage (Tappable on Mobile + Hoverable on Desktop) */
+    .sprite-stage {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--type-tint) 0%, transparent 72%);
+      flex-shrink: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card-fx-canvas {
+      position: absolute;
+      inset: -16px;
+      width: 124px;
+      height: 124px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .poke-sprite {
+      position: relative;
+      z-index: 2;
+      max-width: 74px;
+      max-height: 74px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+      animation: cardIdleBob 3.1s ease-in-out infinite;
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+    @keyframes cardIdleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* ============================================================
+       CARD-ONLY SIGNATURE BATTLE TRICKS (HOVER + MOBILE TAP)
+       ============================================================ */
+
+    /* OG Eevee: Swift Star Spin */
+    .eevee-card[data-id="eevee"]:hover .poke-sprite,
+    .eevee-card[data-id="eevee"].touch-active .poke-sprite {
+      animation: trickEeveeSwift 0.9s ease-in-out infinite;
+      filter: drop-shadow(0 0 16px #FACC15);
+    }
+    @keyframes trickEeveeSwift {
+      0% { transform: translateY(0) rotate(0deg) scale(1.1); }
+      40% { transform: translateY(-14px) rotate(180deg) scale(1.2); }
+      80% { transform: translateY(-3px) rotate(360deg) scale(1.12); }
+      100% { transform: translateY(0) rotate(360deg) scale(1.1); }
+    }
+
+    /* Vaporeon: Acid Armor / Aqua Ring Wave */
+    .eevee-card[data-id="vaporeon"]:hover .poke-sprite,
+    .eevee-card[data-id="vaporeon"].touch-active .poke-sprite {
+      animation: trickVaporeonMelt 1.2s ease-in-out infinite;
+      filter: drop-shadow(0 0 16px #38BDF8);
+    }
+    @keyframes trickVaporeonMelt {
+      0%, 100% { transform: scaleX(1.08) scaleY(1.08) translateY(0); opacity: 1; }
+      45% { transform: scaleX(1.28) scaleY(0.82) translateY(5px); opacity: 0.7; }
+      80% { transform: scaleX(0.95) scaleY(1.18) translateY(-10px); opacity: 0.95; }
+    }
+
+    /* Jolteon: Thunderbolt Zig-Zag Dash */
+    .eevee-card[data-id="jolteon"]:hover .poke-sprite,
+    .eevee-card[data-id="jolteon"].touch-active .poke-sprite {
+      animation: trickJolteonZip 0.4s linear infinite;
+      filter: drop-shadow(0 0 18px #FACC15);
+    }
+    @keyframes trickJolteonZip {
+      0%, 100% { transform: translate(0, 0) scale(1.12); }
+      25% { transform: translate(-10px, -5px) skewX(-12deg) scale(1.15); }
+      55% { transform: translate(10px, -6px) skewX(12deg) scale(1.15); }
+      80% { transform: translate(-4px, 3px) scale(1.12); }
+    }
+
+    /* Flareon: Flare Blitz Charge */
+    .eevee-card[data-id="flareon"]:hover .poke-sprite,
+    .eevee-card[data-id="flareon"].touch-active .poke-sprite {
+      animation: trickFlareonCharge 0.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px #FB923C);
+    }
+    @keyframes trickFlareonCharge {
+      0%, 100% { transform: scale(1.06) translateY(0); }
+      30% { transform: scale(0.94, 1.16) translateY(-4px); }
+      65% { transform: scale(1.25, 1.18) translateY(-11px); }
+    }
+
+    /* Espeon: Sleek Telekinetic Gem Pulse */
+    .eevee-card[data-id="espeon"]:hover .poke-sprite,
+    .eevee-card[data-id="espeon"].touch-active .poke-sprite {
+      animation: trickEspeonGemPulse 1.6s ease-in-out infinite;
+      filter: drop-shadow(0 -6px 12px #F43F5E) drop-shadow(0 0 14px #E879F9);
+    }
+    @keyframes trickEspeonGemPulse {
+      0%, 100% { transform: translateY(-3px) scale(1.06); }
+      50% { transform: translateY(-9px) scale(1.11); }
+    }
+
+    /* Umbreon: Dark Pulse Pounce */
+    .eevee-card[data-id="umbreon"]:hover .poke-sprite,
+    .eevee-card[data-id="umbreon"].touch-active .poke-sprite {
+      animation: trickUmbreonPounce 1.15s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+      filter: drop-shadow(0 0 18px #FACC15) drop-shadow(0 0 10px #A78BFA);
+    }
+    @keyframes trickUmbreonPounce {
+      0%, 100% { transform: translateY(0) scale(1.08); }
+      30% { transform: translateY(5px) scaleX(1.18) scaleY(0.86); }
+      65% { transform: translateY(-15px) translateX(5px) rotate(-6deg) scale(1.2); }
+    }
+
+    /* Leafeon: Leaf Blade Slash */
+    .eevee-card[data-id="leafeon"]:hover .poke-sprite,
+    .eevee-card[data-id="leafeon"].touch-active .poke-sprite {
+      animation: trickLeafeonSlash 1.1s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px #4ADE80);
+    }
+    @keyframes trickLeafeonSlash {
+      0%, 100% { transform: rotate(0deg) translateY(0) scale(1.1); }
+      45% { transform: rotate(-24deg) translateY(-14px) scale(1.18); }
+      70% { transform: rotate(18deg) translateY(-4px) scale(1.15); }
+    }
+
+    /* Glaceon: Ice Beam Pirouette */
+    .eevee-card[data-id="glaceon"]:hover .poke-sprite,
+    .eevee-card[data-id="glaceon"].touch-active .poke-sprite {
+      animation: trickGlaceonPirouette 1.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px #67E8F9);
+    }
+    @keyframes trickGlaceonPirouette {
+      0%, 100% { transform: perspective(220px) rotateY(0deg) translateY(0) scale(1.1); }
+      50% { transform: perspective(220px) rotateY(180deg) translateY(-10px) scale(1.18); }
+    }
+
+    /* Sylveon: Moonblast Ribbon Somersault */
+    .eevee-card[data-id="sylveon"]:hover .poke-sprite,
+    .eevee-card[data-id="sylveon"].touch-active .poke-sprite {
+      animation: trickSylveonRibbon 1.3s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px #F472B6);
+    }
+    @keyframes trickSylveonRibbon {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1.1); }
+      40% { transform: translateY(-16px) rotate(-14deg) scale(1.2); }
+      75% { transform: translateY(-8px) rotate(12deg) scale(1.15); }
+    }
+
+    .evo-method {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .tip-box {
+      background: var(--bg-canvas);
+      border-left: 3px solid var(--type-color, var(--accent-purple));
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tip-box strong {
+      color: #FFFFFF;
+    }
+
+    /* ============================================================
+       BOTTOM INTERACTIVE 9-POKÉMON GREETING SQUAD
+       ============================================================ */
+    .bottom-squad-section {
+      margin: 24px 16px 0;
+      background: linear-gradient(135deg, #1E1336 0%, #2C184D 50%, #17122B 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .group-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .group-squad {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      min-height: 86px;
+    }
+
+    .squad-member {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .squad-member img {
+      height: 62px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+      animation: bannerSway 3.6s ease-in-out infinite;
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+    .squad-member:nth-child(even) img {
+      animation-delay: 0.8s;
+    }
+
+    .squad-member.eevee-center img {
+      height: 74px;
+      filter: drop-shadow(0 0 12px rgba(234, 179, 8, 0.65));
+    }
+
+    @keyframes bannerSway {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.03); }
+    }
+
+    .squad-member:hover img {
+      animation: bannerGreet 0.7s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 16px var(--member-color, #22D3EE));
+    }
+
+    @keyframes bannerGreet {
+      0% { transform: translateY(-4px) rotate(-5deg) scale(1.12); }
+      100% { transform: translateY(-12px) rotate(5deg) scale(1.18); }
+    }
+
+    .squad-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 4px;
+      transition: color 0.2s ease;
+    }
+
+    .squad-member:hover .squad-label {
+      color: #FFFFFF;
+    }
+
+    /* ============================================================
+       BOX-FREE 3D RUNNING FINALE PARADE (ALL 9 INCLUDING OG EEVEE)
+       ============================================================ */
+    .finale-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(24, 15, 44, 0.86) 0%, rgba(8, 5, 16, 0.94) 100%);
+      backdrop-filter: blur(6px);
+      z-index: 1100;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 16px 34px;
+      overflow: hidden;
+    }
+
+    .finale-overlay.open {
+      display: flex;
+    }
+
+    .finale-hud {
+      text-align: center;
+      z-index: 1150;
+      max-width: 720px;
+    }
+
+    .finale-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .finale-headline {
+      font-size: 28px;
+      font-weight: 900;
+      color: #FFFFFF;
+      text-shadow: 0 0 20px rgba(139, 92, 246, 0.7);
+      margin-bottom: 4px;
+    }
+
+    .finale-talent-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: #FACC15;
+      min-height: 24px;
+    }
+
+    .free-run-stage {
+      position: relative;
+      width: 100vw;
+      height: 320px;
+      perspective: 900px;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    .stage-horizon {
+      position: absolute;
+      bottom: 24px;
+      width: 120vw;
+      height: 110px;
+      background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.28) 0%, transparent 70%);
+      transform: rotateX(72deg);
+      pointer-events: none;
+    }
+
+    .free-runner {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      will-change: transform, left, opacity;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .free-runner img {
+      height: 82px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.75));
+      animation: sprintStride 0.38s ease-in-out infinite alternate;
+    }
+
+    @keyframes sprintStride {
+      0% { transform: translateY(0px) rotate(-4deg); }
+      100% { transform: translateY(-11px) rotate(4deg); }
+    }
+
+    .free-runner-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: #FFFFFF;
+      text-shadow: 0 2px 8px #000000;
+      margin-top: 4px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .free-runner.performing {
+      z-index: 30;
+      opacity: 1 !important;
+      transform: translate3d(0px, -18px, 180px) scale(1.65) !important;
+    }
+
+    .free-runner.performing img {
+      filter: drop-shadow(0 0 24px var(--runner-color, #22D3EE)) drop-shadow(0 14px 16px rgba(0, 0, 0, 0.8));
+    }
+
+    .free-runner.squad-sprint {
+      opacity: 1 !important;
+      animation: crossScreenSprint 4.8s linear infinite;
+    }
+
+    @keyframes crossScreenSprint {
+      0% {
+        transform: translate3d(-62vw, var(--lane-y, 0px), var(--lane-z, 0px)) scale(1.1);
+      }
+      50% {
+        transform: translate3d(0vw, calc(var(--lane-y, 0px) - 12px), calc(var(--lane-z, 0px) + 70px)) scale(1.25);
+      }
+      100% {
+        transform: translate3d(62vw, var(--lane-y, 0px), var(--lane-z, 0px)) scale(1.1);
+      }
+    }
+
+    .close-finale-btn {
+      z-index: 1150;
+      background: var(--accent-purple);
+      color: #FFFFFF;
+      border: 1.5px solid var(--accent-cyan);
+      padding: 11px 24px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    }
+
+    /* Cross-Link Portfolio Banner */
+    .cross-link-card {
+      margin: 24px 16px 0;
+      background: linear-gradient(135deg, #1E1233 0%, #2B1238 100%);
+      border: 1.5px solid var(--accent-purple);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .cross-link-card h3 {
+      font-size: 18px;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    .cross-link-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cross-btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .studio-btn {
+      display: inline-block;
+      background: #7C3AED;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-purple);
+      transition: all 0.2s ease;
+    }
+
+    .studio-btn:hover {
+      background: #5B21B6;
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.5);
+    }
+
+    .studio-btn.outline {
+      background: transparent;
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Collapsible Recruiter UX Case Study Accordion (With Hover & Clicked Color Shifts) */
+    .case-study-drawer {
+      margin: 18px 16px 0;
+      background: var(--card-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 18px;
+      transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.2s ease;
+    }
+
+    .case-study-drawer summary {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.25s ease;
+    }
+
+    .case-study-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .case-study-drawer summary::after {
+      content: "+ Expand";
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: color 0.25s ease;
+    }
+
+    /* Hover State: Shifts to Electric Cyan / Violet Glow */
+    .case-study-drawer:hover {
+      background: linear-gradient(135deg, #251B42 0%, #1B2A4A 100%);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .case-study-drawer:hover summary,
+    .case-study-drawer:hover summary::after {
+      color: #67E8F9;
+    }
+
+    /* Clicked / Open State: Shifts to Gold & Magenta Championship Theme */
+    .case-study-drawer[open] {
+      background: linear-gradient(145deg, #2B143D 0%, #1E1535 100%);
+      border-color: #F472B6;
+      box-shadow: 0 0 24px rgba(244, 114, 182, 0.35);
+    }
+
+    .case-study-drawer[open] summary {
+      color: #FACC15;
+    }
+
+    .case-study-drawer[open] summary::after {
+      content: "− Collapse";
+      color: #F9A8D4;
+    }
+
+    .case-study-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .cs-item {
+      background: var(--bg-canvas);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cs-item strong {
+      display: block;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 16px 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Reduced Motion Accessibility Support */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      #fx-canvas {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Elemental Particle Canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Box-Free 3D Ordered Talent Parade Overlay -->
+  <div class="finale-overlay" id="finale-overlay" role="dialog" aria-modal="true" aria-labelledby="finale-headline">
+    <div class="finale-hud">
+      <div class="finale-kicker" id="finale-mode-kicker">All 9 Caught &bull; 3D Squad Talent Parade</div>
+      <h2 class="finale-headline" id="finale-headline">Full Squad Assembled!</h2>
+      <p class="finale-talent-label" id="finale-talent-label">Running in your exact catch order...</p>
+    </div>
+
+    <div class="free-run-stage" id="free-run-stage">
+      <div class="stage-horizon"></div>
+    </div>
+
+    <button class="close-finale-btn" onclick="closeFinale()">Back to Eeveelution Dex</button>
+  </div>
+
+  <!-- Studio Navigation Linking Other Projects -->
+  <nav class="studio-nav" aria-label="Portfolio Navigation">
+    <div class="studio-nav-inner">
+      <span class="studio-tag">💜 Codename:Chaotix Interactive Lab</span>
+      <div class="studio-links">
+        <a href="https://github.com/hexagani" target="_blank" rel="noopener">Main Portfolio (GitHub)</a>
+        <a href="https://hexagani.github.io/Codename-BTS/" target="_blank" rel="noopener">Codename:BTS Live &rarr;</a>
+      </div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="container header-top">
+      <div>
+        <h1>Eeveelution Dex</h1>
+        <p class="subtitle" id="mode-subtitle">Tracking: <strong>Mainline Console</strong> &bull; Hover or tap sprites for elemental tricks</p>
+      </div>
+      <div class="header-actions">
+        <button class="replay-btn" id="replay-finale-btn" onclick="startOrderedFinale()">Replay 3D Squad Run ✨</button>
+        <div class="dex-counter" id="dex-counter" aria-live="polite">0 / 9 Caught</div>
+        <button class="reset-btn" id="reset-btn" onclick="handleResetClick()" title="Unselect all caught Pokémon for the active game mode">Start Over</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Hero Banner With Wide Responsive Group GIF -->
+    <section class="group-banner" aria-label="OG Eevee and All 8 Eeveelutions">
+      <div class="group-kicker">OG Eevee &amp; All 8 Evolutions &bull; Complete Family Lineup</div>
+      <div class="featured-gif-wrap">
+        <img
+          src="https://i.pinimg.com/originals/77/c5/60/77c56019a89538041056c64879f7910e.gif"
+          alt="All Eeveelutions Group Animated GIF"
+          class="featured-group-gif"
+          onerror="this.parentElement.style.display='none'"
+        >
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Game Mode and Category Filters">
+      <!-- Sleek Glare Game Mode Toggle -->
+      <div class="mode-switch" role="group" aria-label="Select Game Mode">
+        <button class="mode-btn active" id="btn-console" onclick="setGameMode('console')">Mainline Console</button>
+        <button class="mode-btn" id="btn-go" onclick="setGameMode('go')">Pokémon GO</button>
+      </div>
+
+      <!-- Category Filter Pills With Live Item Counts -->
+      <div class="filter-row" role="group" aria-label="Filter by Evolution Method">
+        <button class="filter-pill active" onclick="setFilter('all', this)">All (9)</button>
+        <button class="filter-pill" onclick="setFilter('starter', this)">OG Starter (1)</button>
+        <button class="filter-pill" onclick="setFilter('stone', this)">Evolution Stones (3)</button>
+        <button class="filter-pill" onclick="setFilter('friendship', this)">Friendship &amp; Buddy (3)</button>
+        <button class="filter-pill" onclick="setFilter('special', this)">Special / Lure (2)</button>
+      </div>
+    </section>
+
+    <section class="dex-grid" id="dex-grid" aria-label="Eeveelution Evolution Cards"></section>
+
+    <!-- Bottom Interactive 9-Pokémon Greeting Squad -->
+    <section class="bottom-squad-section" aria-label="Interactive Eeveelution Family Lineup">
+      <div class="group-kicker">The Complete 9-Pokémon Squad</div>
+      <p class="group-hint">Hover over any of the 9 sprites below to say hello!</p>
+      <div class="group-squad">
+        <div class="squad-member" style="--member-color: #38BDF8;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/vaporeon.gif" alt="Vaporeon 3D" onerror="handleSpriteError(this, '#38BDF8')">
+          <span class="squad-label">Vaporeon</span>
+        </div>
+        <div class="squad-member" style="--member-color: #FACC15;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/jolteon.gif" alt="Jolteon 3D" onerror="handleSpriteError(this, '#FACC15')">
+          <span class="squad-label">Jolteon</span>
+        </div>
+        <div class="squad-member" style="--member-color: #FB923C;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/flareon.gif" alt="Flareon 3D" onerror="handleSpriteError(this, '#FB923C')">
+          <span class="squad-label">Flareon</span>
+        </div>
+        <div class="squad-member" style="--member-color: #E879F9;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/espeon.gif" alt="Espeon 3D" onerror="handleSpriteError(this, '#E879F9')">
+          <span class="squad-label">Espeon</span>
+        </div>
+        <div class="squad-member eevee-center" style="--member-color: #EAB308;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/eevee.gif" alt="OG Eevee 3D" onerror="handleSpriteError(this, '#EAB308')">
+          <span class="squad-label">OG Eevee</span>
+        </div>
+        <div class="squad-member" style="--member-color: #A78BFA;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/umbreon.gif" alt="Umbreon 3D" onerror="handleSpriteError(this, '#A78BFA')">
+          <span class="squad-label">Umbreon</span>
+        </div>
+        <div class="squad-member" style="--member-color: #4ADE80;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/leafeon.gif" alt="Leafeon 3D" onerror="handleSpriteError(this, '#4ADE80')">
+          <span class="squad-label">Leafeon</span>
+        </div>
+        <div class="squad-member" style="--member-color: #67E8F9;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/glaceon.gif" alt="Glaceon 3D" onerror="handleSpriteError(this, '#67E8F9')">
+          <span class="squad-label">Glaceon</span>
+        </div>
+        <div class="squad-member" style="--member-color: #F472B6;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/sylveon.gif" alt="Sylveon 3D" onerror="handleSpriteError(this, '#F472B6')">
+          <span class="squad-label">Sylveon</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cross-Link to Other Live Projects -->
+    <section class="cross-link-card">
+      <div>
+        <h3>More From Codename:Chaotix</h3>
+        <p>Explore my other live front-end &amp; UI/UX builds designed and coded from scratch.</p>
+      </div>
+      <div class="cross-btn-group">
+        <a href="https://hexagani.github.io/Codename-BTS/" target="_blank" rel="noopener" class="studio-btn">Visit Codename:BTS 💜</a>
+        <a href="https://github.com/hexagani" target="_blank" rel="noopener" class="studio-btn outline">Main Portfolio</a>
+      </div>
+    </section>
+
+    <!-- Collapsible UX & Architecture Case Study Notes for Recruiters -->
+    <details class="case-study-drawer">
+      <summary>UX &amp; Architecture Notes (Portfolio Case Study)</summary>
+      <div class="case-study-grid">
+        <div class="cs-item">
+          <strong>The Problem</strong>
+          Players frequently mix up Mainline Console evolution methods (stones, friendship, moves) with Pokémon GO rules (buddy distance, lures, and one-time nickname tricks).
+        </div>
+        <div class="cs-item">
+          <strong>The UX Solution</strong>
+          Built a mobile-first segmented mode toggle with independent <code>localStorage</code> tracking per game, touch-and-hover elemental feedback, two-tap reset safeguards, and an ordered 9/9 finale reward.
+        </div>
+        <div class="cs-item">
+          <strong>Tech Stack &amp; Accessibility</strong>
+          Zero-dependency Vanilla HTML5, CSS3 Grid/3D transforms, HTML5 Canvas 2D particle engine, <code>prefers-reduced-motion</code> compliance, and SVG asset fallbacks.
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    Designed &amp; Built by Hex &bull; 💜 Codename:Chaotix 💜
+  </footer>
+
+  <script>
+    const eeveelutions = [
+      {
+        id: "eevee",
+        name: "Eevee (OG)",
+        type: "Normal",
+        trickLabel: "Hover / Tap Trick: Swift Star Spin",
+        talentName: "Swift Starburst & Adaptability Aura",
+        category: "starter",
+        color: "#EAB308",
+        tint: "rgba(234, 179, 8, 0.22)",
+        glow: "rgba(234, 179, 8, 0.45)",
+        sprite: "https://play.pokemonshowdown.com/sprites/ani/eevee.gif",
+        consoleMethod: "Base form! Catch in the wild (Route 4, Area Zero, or South Province) or hatch from an Egg.",
+        goMethod: "Base form! Catch in the wild, hatch from 5 km Eggs, or earn via Field Research (25 Candy to evolve).",
+        tip: "Eevee's unstable genetic code lets it adapt into 8 distinct elemental forms—catch OG Eevee first to start your squad!"
+      },
+      {
+        id: "vaporeon",
+        name: "Vaporeon",
+        type: "Water",
+        trickLabel: "Hover / Tap Trick: Aqua Ring Ripple",
+        talentName: "Hydro Torrent & Aqua Rain",
+        category: "stone",
+        color: "#38BDF8",
+        tint: "rgba(56, 189, 248, 0.22)",
+        glow: "rgba(56, 189, 248, 0.45)",
+        sprite: "https://play.pokemonshowdown.com/sprites/ani/vaporeon.gif",
+        consoleMethod: "Use a Water Stone on Eevee.",
+        goMethod: "25 Eevee Candy (random 1-in-3) OR rename Eevee to 'Rainer' before evolving.",
+        tip: "The 'Rainer' nickname trick only works once per Pokémon GO account."
+      },
+      {
+        id: "jolteon",
+        name: "Jolteon",
+        type: "Electric",
+        trickLabel: "Hover / Tap Trick: Thunderbolt Surge",
+        talentName: "Thunderbolt Surge",
+        category: "stone",
+        color: "#FACC15",
+        tint: "rgba(250, 204, 21, 0.22)",
+        glow: "rgba(250, 204, 21, 0.45)",
+        sprite: "https://play.pokemonshowdown.com/sprites/ani/jolteon.gif",
+        consoleMethod: "Use a Thunder Stone on Eevee.",
+        goMethod: "25 Eevee Candy (random 1-in-3) OR rename Eevee to 'Sparky' before evolving.",
+        tip: "The 'Sparky' nickname trick only works once per Pokémon GO account."
+      },
+      {
+        id: "flareon",
+        name: "Flareon",
+        type: "Fire",
+        trickLabel: "Hover / Tap Trick: Flame Charge Burst",
+        talentName: "Blazing Ember Eruption",
+        category: "stone",
+        color: "#FB923C",
+        tint: "rgba(251, 146, 60, 0.22)",
+        glow: "rgba(251, 146, 60, 0.45)",
+        sprite: "https://play.pokemonshowdown.com/sprites/ani/flareon.gif",
+        consoleMethod: "Use a Fire Stone on Eevee.",
+        goMethod: "25 Eevee Candy (random 1-in-3) OR rename Eevee to 'Pyro' before evolving.",
+        tip: "The 'Pyro' nickname trick only works once per Pokémon GO account."
+      },
+      {
+        id: "espeon",
+        name: "Espeon",
+        type: "Psychic",
+        trickLabel: "Hover / Tap Trick: Telekinetic Gem Pulse",
+        talentName: "Hypnotic Psybeam Spiral",
+        category: "friendship",
+        color: "#E879F9",
+        tint: "rgba(232, 121, 249, 0.22)",
+        glow: "rgba(232, 121, 249, 0.45)",
+        sprite: "https://play.pokemonshowdown.com/sprites/ani/espeon.gif",
+        consoleMethod: "Reach High Friendship (160+) and level up during Daytime.",
+        goMethod: "Walk 10 km with Eevee as your Buddy, keep it as your Buddy, and evolve during Daytime (25 Candy).",
+        tip: "Watch out: In console games, unlearn any Fairy-type moves first or it will evolve into Sylveon instead!"
+      },
+      {
+        id: "umbreon",
+        name: "Umbreon",
+        type: "Dark",
+        trickLabel: "Hover / Tap Trick: Dark Pulse Pounce",
+        talentName: "Midnight Crescent & Dark Pulse",
+        category: "friendship",
+        color: "#A78BFA",
+        tint: "rgba(167, 139, 250, 0.24)",
+        glow: "rgba(167, 139, 250, 0.5)",
+        sprite: "https://play.pokemonshowdown.com/sprites/ani/umbreon.gif",
+        consoleMethod: "Reach High Friendship (160+) and level up at Night.",
+        goMethod: "Walk 10 km with Eevee as your Buddy, keep it as your Buddy, and evolve at Night (25 Candy).",
+        tip: "Watch out: Make sure the Evolve silhouette shows Umbreon (not a '?') before tapping evolve in Pokémon GO."
+      },
+      {
+        id: "leafeon",
+        name: "Leafeon",
+        type: "Grass",
+        trickLabel: "Hover / Tap Trick: Leaf Blade Slash",
+        talentName: "Forest Bloom & Verdant Growth",
+        category: "special",
+        color: "#4ADE80",
+        tint: "rgba(74, 222, 128, 0.22)",
+        glow: "rgba(74, 222, 128, 0.45)",
+        sprite: "https://play.pokemonshowdown.com/sprites/ani/leafeon.gif",
+        consoleMethod: "Use a Leaf Stone (in older games like Sinnoh/Galar, level up near a Moss Rock).",
+        goMethod: "Stand within range of a PokéStop with an active Mossy Lure Module and evolve (25 Candy).",
+        tip: "One-time Pokémon GO nickname alternative: rename Eevee to 'Linnea'."
+      },
+      {
+        id: "glaceon",
+        name: "Glaceon",
+        type: "Ice",
+        trickLabel: "Hover / Tap Trick: Ice Beam Pirouette",
+        talentName: "Diamond Dust & Ice Shard Storm",
+        category: "special",
+        color: "#67E8F9",
+        tint: "rgba(103, 232, 249, 0.22)",
+        glow: "rgba(103, 232, 249, 0.45)",
+        sprite: "https://play.pokemonshowdown.com/sprites/ani/glaceon.gif",
+        consoleMethod: "Use an Ice Stone (in older games like Sinnoh, level up near an Ice Rock).",
+        goMethod: "Stand within range of a PokéStop with an active Glacial Lure Module and evolve (25 Candy).",
+        tip: "One-time Pokémon GO nickname alternative: rename Eevee to 'Rea'."
+      },
+      {
+        id: "sylveon",
+        name: "Sylveon",
+        type: "Fairy",
+        trickLabel: "Hover / Tap Trick: Moonblast Sparkle",
+        talentName: "Starlight Breeze & Ribbon Sparkles",
+        category: "friendship",
+        color: "#F472B6",
+        tint: "rgba(244, 114, 182, 0.22)",
+        glow: "rgba(244, 114, 182, 0.45)",
+        sprite: "https://play.pokemonshowdown.com/sprites/ani/sylveon.gif",
+        consoleMethod: "Reach High Friendship (160+) and level up while Eevee knows at least one Fairy-type move.",
+        goMethod: "Earn 70 Buddy Hearts (Great Buddy level) with Eevee and evolve (25 Candy).",
+        tip: "Eevee learns Baby-Doll Eyes (Fairy) at Level 9 or Charm at Level 29 in modern console games."
+      }
+    ];
+
+    let currentMode = "console";
+    let currentFilter = "all";
+
+    let caughtByMode = JSON.parse(localStorage.getItem("caughtEeveesByMode")) || {
+      console: [],
+      go: []
+    };
+
+    let finaleTimers = [];
+    let activeCardHoverLoop = null;
+    let activeTouchTimeout = null;
+    let resetConfirmTimer = null;
+    let isConfirmingReset = false;
+
+    /* SVG Pokéball Fallback If External Sprite Server Fails */
+    function handleSpriteError(imgEl, accentColor) {
+      imgEl.onerror = null;
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>
+        <circle cx='32' cy='32' r='28' fill='#1E1730' stroke='${accentColor}' stroke-width='4'/>
+        <path d='M4 32 H60' stroke='${accentColor}' stroke-width='4'/>
+        <circle cx='32' cy='32' r='8' fill='#F8FAFC' stroke='${accentColor}' stroke-width='4'/>
+      </svg>`;
+      imgEl.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    function getActiveCaughtList() {
+      return caughtByMode[currentMode] || [];
+    }
+
+    function saveCaughtState() {
+      localStorage.setItem("caughtEeveesByMode", JSON.stringify(caughtByMode));
+    }
+
+    function updateCounter() {
+      const counterEl = document.getElementById("dex-counter");
+      const replayBtn = document.getElementById("replay-finale-btn");
+      const subtitleEl = document.getElementById("mode-subtitle");
+      const activeList = getActiveCaughtList();
+      const total = eeveelutions.length;
+      const modeLabel = currentMode === "console" ? "Mainline Console" : "Pokémon GO";
+
+      subtitleEl.innerHTML = `Tracking: <strong>${modeLabel}</strong> &bull; Hover or tap sprites for elemental tricks`;
+
+      if (activeList.length === total) {
+        counterEl.textContent = `${activeList.length} / ${total} Caught 🏆`;
+        counterEl.classList.add("complete");
+        replayBtn.classList.add("visible");
+      } else {
+        counterEl.textContent = `${activeList.length} / ${total} Caught`;
+        counterEl.classList.remove("complete");
+        replayBtn.classList.remove("visible");
+      }
+    }
+
+    function toggleCaught(id) {
+      const activeList = getActiveCaughtList();
+      if (activeList.includes(id)) {
+        caughtByMode[currentMode] = activeList.filter(item => item !== id);
+        saveCaughtState();
+        updateCounter();
+        renderDex();
+      } else {
+        caughtByMode[currentMode].push(id);
+        saveCaughtState();
+        updateCounter();
+        renderDex();
+
+        if (caughtByMode[currentMode].length === eeveelutions.length) {
+          startOrderedFinale();
+        } else {
+          triggerElementEffect(id, 2100);
+        }
+      }
+    }
+
+    /* Two-Tap Destructive Reset Confirmation (QA/UX Safeguard) */
+    function handleResetClick() {
+      const btn = document.getElementById("reset-btn");
+      if (!isConfirmingReset) {
+        isConfirmingReset = true;
+        btn.textContent = "Confirm Reset?";
+        btn.classList.add("confirming");
+        resetConfirmTimer = setTimeout(() => {
+          isConfirmingReset = false;
+          btn.textContent = "Start Over";
+          btn.classList.remove("confirming");
+        }, 3000);
+      } else {
+        clearTimeout(resetConfirmTimer);
+        isConfirmingReset = false;
+        btn.textContent = "Start Over";
+        btn.classList.remove("confirming");
+        caughtByMode[currentMode] = [];
+        saveCaughtState();
+        closeFinale();
+        updateCounter();
+        renderDex();
+      }
+    }
+
+    function setGameMode(mode) {
+      currentMode = mode;
+      document.getElementById("btn-console").classList.toggle("active", mode === "console");
+      document.getElementById("btn-go").classList.toggle("active", mode === "go");
+      updateCounter();
+      renderDex();
+    }
+
+    function setFilter(category, clickedBtn) {
+      currentFilter = category;
+      document.querySelectorAll(".filter-pill").forEach(btn => btn.classList.remove("active"));
+      clickedBtn.classList.add("active");
+      renderDex();
+    }
+
+    function renderDex() {
+      stopCardHoverFx();
+      const grid = document.getElementById("dex-grid");
+      grid.innerHTML = "";
+
+      const activeList = getActiveCaughtList();
+
+      const filtered = eeveelutions.filter(eevee => {
+        return currentFilter === "all" || eevee.category === currentFilter;
+      });
+
+      filtered.forEach(eevee => {
+        const catchIndex = activeList.indexOf(eevee.id);
+        const isCaught = catchIndex !== -1;
+        const methodText = currentMode === "console" ? eevee.consoleMethod : eevee.goMethod;
+
+        const card = document.createElement("article");
+        card.className = "eevee-card" + (isCaught ? " caught" : "");
+        card.setAttribute("data-id", eevee.id);
+        card.style.setProperty("--type-color", eevee.color);
+        card.style.setProperty("--type-tint", eevee.tint);
+        card.style.setProperty("--type-glow", eevee.glow);
+
+        card.innerHTML = `
+          <div>
+            <div class="card-header">
+              <div>
+                <span class="type-badge">${eevee.type}</span>
+                ${isCaught ? `<span class="catch-order-tag">#${catchIndex + 1} Caught</span>` : ""}
+              </div>
+              <button class="track-btn" onclick="toggleCaught('${eevee.id}')">
+                ${isCaught ? "✓ Caught" : "+ Track"}
+              </button>
+            </div>
+            <div class="name-sprite-row">
+              <div>
+                <h2 class="eevee-name">${eevee.name}</h2>
+                <div class="trick-caption">${eevee.trickLabel}</div>
+              </div>
+              <div class="sprite-stage" role="button" tabindex="0" aria-label="Trigger ${eevee.name} elemental trick">
+                <canvas class="card-fx-canvas" width="124" height="124"></canvas>
+                <img src="${eevee.sprite}" alt="${eevee.name} 3D animated" class="poke-sprite" onerror="handleSpriteError(this, '${eevee.color}')">
+              </div>
+            </div>
+            <p class="evo-method">${methodText}</p>
+          </div>
+          <div class="tip-box">
+            <strong>Pro Tip:</strong> ${eevee.tip}
+          </div>
+        `;
+
+        const miniCanvas = card.querySelector(".card-fx-canvas");
+        const spriteStage = card.querySelector(".sprite-stage");
+
+        // Desktop Hover
+        card.addEventListener("mouseenter", () => startCardHoverFx(eevee.id, miniCanvas));
+        card.addEventListener("mouseleave", () => stopCardHoverFx(miniCanvas));
+
+        // Mobile Tap & Keyboard Activation Parity
+        const triggerTouchTrick = () => {
+          document.querySelectorAll(".eevee-card.touch-active").forEach(el => el.classList.remove("touch-active"));
+          clearTimeout(activeTouchTimeout);
+          card.classList.add("touch-active");
+          startCardHoverFx(eevee.id, miniCanvas);
+          activeTouchTimeout = setTimeout(() => {
+            card.classList.remove("touch-active");
+            stopCardHoverFx(miniCanvas);
+          }, 1800);
+        };
+
+        spriteStage.addEventListener("click", triggerTouchTrick);
+        spriteStage.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            triggerTouchTrick();
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    /* ============================================================
+       LOCALIZED ELEMENTAL FX INSIDE CARD WHEN HOVERED OR TAPPED
+       ============================================================ */
+    function stopCardHoverFx(canvasEl) {
+      if (activeCardHoverLoop) {
+        cancelAnimationFrame(activeCardHoverLoop);
+        activeCardHoverLoop = null;
+      }
+      if (canvasEl) {
+        const c = canvasEl.getContext("2d");
+        c.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      }
+    }
+
+    function startCardHoverFx(id, canvasEl) {
+      stopCardHoverFx(canvasEl);
+      const c = canvasEl.getContext("2d");
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const start = performance.now();
+
+      const items = Array.from({ length: 14 }, (_, i) => ({
+        ang: (Math.PI * 2 * i) / 14,
+        speed: 0.7 + (i % 4) * 0.25,
+        offset: i * 11,
+        x: 20 + Math.random() * (w - 40),
+        y: Math.random() * h
+      }));
+
+      function loop(now) {
+        const t = now - start;
+        c.clearRect(0, 0, w, h);
+
+        if (id === "eevee") {
+          items.slice(0, 8).forEach((p, idx) => {
+            const a = p.ang + t * 0.004;
+            const r = 36 + Math.sin(t * 0.006 + idx) * 6;
+            const x = cx + Math.cos(a) * r;
+            const y = cy + Math.sin(a) * r;
+            c.fillStyle = "#FACC15";
+            c.shadowColor = "#F59E0B";
+            c.shadowBlur = 8;
+            c.beginPath();
+            c.arc(x, y, 3.2, 0, Math.PI * 2);
+            c.fill();
+          });
+        } else if (id === "vaporeon") {
+          c.strokeStyle = "rgba(56, 189, 248, 0.7)";
+          c.lineWidth = 2;
+          c.beginPath();
+          c.arc(cx, cy, 32 + Math.sin(t * 0.007) * 6, 0, Math.PI * 2);
+          c.stroke();
+          items.slice(0, 10).forEach(p => {
+            const y = (p.y + t * 0.08 * p.speed) % h;
+            c.fillStyle = "#38BDF8";
+            c.beginPath();
+            c.arc(p.x, y, 2.8, 0, Math.PI * 2);
+            c.fill();
+          });
+        } else if (id === "jolteon") {
+          c.strokeStyle = "#FEF08A";
+          c.shadowColor = "#FACC15";
+          c.shadowBlur = 10;
+          c.lineWidth = 2;
+          for (let b = 0; b < 4; b++) {
+            const a = (t * 0.01 + b * 1.57);
+            c.beginPath();
+            c.moveTo(cx + Math.cos(a) * 22, cy + Math.sin(a) * 22);
+            c.lineTo(cx + Math.cos(a + 0.25) * 38, cy + Math.sin(a - 0.25) * 38);
+            c.lineTo(cx + Math.cos(a) * 50, cy + Math.sin(a) * 50);
+            c.stroke();
+          }
+        } else if (id === "flareon") {
+          items.forEach(p => {
+            const y = h - ((p.offset * 6 + t * 0.09 * p.speed) % h);
+            const x = cx + Math.sin(t * 0.008 + p.offset) * 28;
+            c.fillStyle = "#FB923C";
+            c.shadowColor = "#F97316";
+            c.shadowBlur = 8;
+            c.beginPath();
+            c.arc(x, y, 3.4, 0, Math.PI * 2);
+            c.fill();
+          });
+        } else if (id === "espeon") {
+          for (let r = 0; r < 3; r++) {
+            const rad = ((t * 0.025 + r * 11) % 32) + 6;
+            const ringAlpha = 1 - rad / 38;
+            c.strokeStyle = r % 2 === 0
+              ? `rgba(232, 121, 249, ${ringAlpha * 0.85})`
+              : `rgba(255, 255, 255, ${ringAlpha * 0.65})`;
+            c.lineWidth = 1.6;
+            c.beginPath();
+            c.arc(cx, cy, rad, 0, Math.PI * 2);
+            c.stroke();
+          }
+        } else if (id === "umbreon") {
+          c.strokeStyle = "#FACC15";
+          c.shadowColor = "#A78BFA";
+          c.shadowBlur = 10;
+          c.lineWidth = 2.5;
+          const pulse = 32 + Math.sin(t * 0.008) * 8;
+          c.beginPath();
+          c.arc(cx, cy, pulse, 0, Math.PI * 2);
+          c.stroke();
+        } else if (id === "leafeon") {
+          items.slice(0, 9).forEach((p, idx) => {
+            const a = p.ang + t * 0.0045;
+            const r = 34 + Math.cos(t * 0.005 + idx) * 8;
+            c.fillStyle = "#4ADE80";
+            c.beginPath();
+            c.ellipse(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 5, 2.5, a, 0, Math.PI * 2);
+            c.fill();
+          });
+        } else if (id === "glaceon") {
+          items.slice(0, 10).forEach(p => {
+            const y = (p.y + t * 0.08 * p.speed) % h;
+            c.fillStyle = "#A5F3FC";
+            c.shadowColor = "#22D3EE";
+            c.shadowBlur = 6;
+            c.beginPath();
+            c.moveTo(p.x, y - 5);
+            c.lineTo(p.x + 3, y);
+            c.lineTo(p.x, y + 5);
+            c.lineTo(p.x - 3, y);
+            c.closePath();
+            c.fill();
+          });
+        } else if (id === "sylveon") {
+          c.strokeStyle = "rgba(244, 114, 182, 0.75)";
+          c.lineWidth = 2.5;
+          c.beginPath();
+          for (let x = 10; x <= w - 10; x += 6) {
+            const y = cy + Math.sin(x * 0.09 + t * 0.01) * 18;
+            if (x === 10) c.moveTo(x, y);
+            else c.lineTo(x, y);
+          }
+          c.stroke();
+          items.slice(0, 6).forEach((p, idx) => {
+            const a = p.ang - t * 0.005;
+            c.fillStyle = idx % 2 === 0 ? "#F9A8D4" : "#A5F3FC";
+            c.beginPath();
+            c.arc(cx + Math.cos(a) * 38, cy + Math.sin(a) * 38, 3, 0, Math.PI * 2);
+            c.fill();
+          });
+        }
+
+        activeCardHoverLoop = requestAnimationFrame(loop);
+      }
+
+      activeCardHoverLoop = requestAnimationFrame(loop);
+    }
+
+    /* ============================================================
+       BOX-FREE 3D ORDERED FINALE PARADE (ALL 9 INCLUDING OG EEVEE)
+       ============================================================ */
+    function startOrderedFinale() {
+      clearFinaleTimers();
+      const overlay = document.getElementById("finale-overlay");
+      const stage = document.getElementById("free-run-stage");
+      const headline = document.getElementById("finale-headline");
+      const talentLabel = document.getElementById("finale-talent-label");
+      const kicker = document.getElementById("finale-mode-kicker");
+
+      const modeLabel = currentMode === "console" ? "Mainline Console" : "Pokémon GO";
+      kicker.textContent = `${modeLabel} 9 / 9 Caught • 3D Squad Talent Parade`;
+
+      stage.querySelectorAll(".free-runner").forEach(el => el.remove());
+      overlay.classList.add("open");
+
+      const orderedSquad = getActiveCaughtList()
+        .map(id => eeveelutions.find(e => e.id === id))
+        .filter(Boolean);
+
+      const total = orderedSquad.length;
+
+      orderedSquad.forEach((poke, idx) => {
+        const runner = document.createElement("div");
+        runner.className = "free-runner";
+        runner.id = "runner-" + poke.id;
+        runner.style.setProperty("--runner-color", poke.color);
+
+        const spreadX = (idx - (total - 1) / 2) * 9.5;
+        const arcZ = -Math.abs(idx - (total - 1) / 2) * 28;
+        const arcY = Math.abs(idx - (total - 1) / 2) * 5;
+        runner.style.setProperty("--lane-y", `${(idx % 3 - 1) * 22}px`);
+        runner.style.setProperty("--lane-z", `${arcZ}px`);
+        runner.style.opacity = "0.62";
+        runner.style.transform = `translate3d(${spreadX}vw, ${arcY}px, ${arcZ}px) scale(0.95)`;
+
+        runner.innerHTML = `
+          <img src="${poke.sprite}" alt="${poke.name}" onerror="handleSpriteError(this, '${poke.color}')">
+          <span class="free-runner-tag">#${idx + 1} ${poke.name}</span>
+        `;
+        stage.appendChild(runner);
+      });
+
+      const stepDuration = 1750;
+
+      orderedSquad.forEach((poke, idx) => {
+        const t = setTimeout(() => {
+          stage.querySelectorAll(".free-runner").forEach((el, i) => {
+            el.classList.remove("performing");
+            const spreadX = (i - (total - 1) / 2) * 9.5;
+            const arcZ = -Math.abs(i - (total - 1) / 2) * 28;
+            const arcY = Math.abs(i - (total - 1) / 2) * 5;
+            el.style.opacity = "0.52";
+            el.style.transform = `translate3d(${spreadX}vw, ${arcY}px, ${arcZ}px) scale(0.92)`;
+          });
+
+          const activeRunner = document.getElementById("runner-" + poke.id);
+          if (activeRunner) {
+            activeRunner.classList.add("performing");
+          }
+
+          headline.textContent = `#${idx + 1} Caught: ${poke.name}`;
+          headline.style.color = poke.color;
+          talentLabel.textContent = `Element Move: ${poke.talentName}`;
+          triggerElementEffect(poke.id, stepDuration - 100);
+        }, idx * stepDuration);
+        finaleTimers.push(t);
+      });
+
+      const endTimer = setTimeout(() => {
+        stage.querySelectorAll(".free-runner").forEach((el, idx) => {
+          el.classList.remove("performing");
+          el.style.animationDelay = `${idx * 0.42}s`;
+          el.classList.add("squad-sprint");
+        });
+        headline.textContent = "All 9 Running Across Together!";
+        headline.style.color = "#FACC15";
+        talentLabel.textContent = `${modeLabel} 9 / 9 Complete Squad Unlocked 🏆`;
+        triggerElementEffect("eevee", 2400);
+      }, orderedSquad.length * stepDuration);
+      finaleTimers.push(endTimer);
+    }
+
+    function clearFinaleTimers() {
+      finaleTimers.forEach(id => clearTimeout(id));
+      finaleTimers = [];
+    }
+
+    function closeFinale() {
+      clearFinaleTimers();
+      document.getElementById("finale-overlay").classList.remove("open");
+    }
+
+    /* ============================================================
+       FULL-SCREEN ELEMENTAL PARTICLE ENGINE ON + TRACK (CAUGHT)
+       ============================================================ */
+    const canvas = document.getElementById("fx-canvas");
+    const ctx = canvas.getContext("2d");
+    let animFrameId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function triggerElementEffect(id, duration = 2100) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      const startTime = performance.now();
+      const w = canvas.width;
+      const h = canvas.height;
+
+      let particles = [];
+      let bolts = [];
+
+      if (id === "eevee") {
+        for (let i = 0; i < 55; i++) {
+          const ang = (Math.PI * 2 * i) / 55 + Math.random() * 0.2;
+          const speed = 3.5 + Math.random() * 6.5;
+          particles.push({
+            x: w / 2,
+            y: h / 2,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            size: 6 + Math.random() * 7,
+            rot: Math.random() * Math.PI
+          });
+        }
+      } else if (id === "vaporeon") {
+        for (let i = 0; i < 65; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: -Math.random() * h,
+            r: 4 + Math.random() * 5,
+            vy: 6 + Math.random() * 7
+          });
+        }
+      } else if (id === "jolteon") {
+        for (let b = 0; b < 5; b++) {
+          let pts = [{ x: w * (0.15 + Math.random() * 0.7), y: 0 }];
+          let curY = 0;
+          while (curY < h * 0.85) {
+            curY += 35 + Math.random() * 45;
+            const lastX = pts[pts.length - 1].x;
+            pts.push({ x: lastX + (Math.random() - 0.5) * 90, y: curY });
+          }
+          bolts.push({ pts, delay: b * 150 });
+        }
+      } else if (id === "flareon") {
+        for (let i = 0; i < 85; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: h + Math.random() * 200,
+            r: 8 + Math.random() * 16,
+            vy: -(4 + Math.random() * 6),
+            vx: (Math.random() - 0.5) * 2.5,
+            hue: 15 + Math.random() * 35
+          });
+        }
+      } else if (id === "umbreon") {
+        for (let i = 0; i < 50; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const speed = 2.5 + Math.random() * 5.5;
+          particles.push({
+            x: w / 2,
+            y: h * 0.45,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            r: 4 + Math.random() * 8,
+            gold: i % 3 === 0
+          });
+        }
+      } else if (id === "leafeon") {
+        for (let i = 0; i < 45; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: h + Math.random() * 150,
+            vy: -(2.5 + Math.random() * 3.5),
+            sway: Math.random() * Math.PI * 2,
+            size: 10 + Math.random() * 10,
+            isFlower: i % 3 === 0
+          });
+        }
+      } else if (id === "glaceon") {
+        for (let i = 0; i < 60; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: -Math.random() * h,
+            vy: 6 + Math.random() * 7,
+            size: 10 + Math.random() * 12,
+            rot: Math.random() * Math.PI
+          });
+        }
+      } else if (id === "sylveon") {
+        for (let i = 0; i < 70; i++) {
+          particles.push({
+            x: -Math.random() * w * 0.4,
+            y: Math.random() * h,
+            vx: 5 + Math.random() * 6,
+            wave: Math.random() * Math.PI * 2,
+            size: 4 + Math.random() * 6,
+            pink: i % 2 === 0
+          });
+        }
+      }
+
+      function drawStar(cx, cy, spikes, outerR, innerR) {
+        let rot = (Math.PI / 2) * 3;
+        const step = Math.PI / spikes;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+          ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+          rot += step;
+          ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+          rot += step;
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const progress = elapsed / duration;
+        ctx.clearRect(0, 0, w, h);
+
+        if (progress >= 1) {
+          ctx.clearRect(0, 0, w, h);
+          return;
+        }
+
+        const alpha = progress > 0.75 ? 1 - (progress - 0.75) / 0.25 : 1;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        if (id === "eevee") {
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += 0.08;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = "#FACC15";
+            ctx.shadowColor = "#F59E0B";
+            ctx.shadowBlur = 14;
+            drawStar(0, 0, 5, p.size, p.size * 0.45);
+            ctx.restore();
+          });
+        } else if (id === "vaporeon") {
+          particles.forEach(p => {
+            p.y += p.vy;
+            if (p.y > h) p.y = -20;
+            ctx.fillStyle = "#38BDF8";
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y - p.r * 1.6);
+            ctx.bezierCurveTo(p.x + p.r, p.y, p.x + p.r, p.y + p.r, p.x, p.y + p.r);
+            ctx.bezierCurveTo(p.x - p.r, p.y + p.r, p.x - p.r, p.y, p.x, p.y - p.r * 1.6);
+            ctx.fill();
+          });
+        } else if (id === "jolteon") {
+          if (elapsed < 220) {
+            ctx.fillStyle = "rgba(250, 204, 21, 0.16)";
+            ctx.fillRect(0, 0, w, h);
+          }
+          bolts.forEach(b => {
+            if (elapsed >= b.delay && elapsed <= b.delay + 550) {
+              ctx.strokeStyle = "#FEF08A";
+              ctx.shadowColor = "#FACC15";
+              ctx.shadowBlur = 22;
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.moveTo(b.pts[0].x, b.pts[0].y);
+              for (let i = 1; i < b.pts.length; i++) {
+                ctx.lineTo(b.pts[i].x, b.pts[i].y);
+              }
+              ctx.stroke();
+            }
+          });
+        } else if (id === "flareon") {
+          particles.forEach(p => {
+            p.y += p.vy;
+            p.x += p.vx;
+            p.r *= 0.992;
+            ctx.fillStyle = `hsla(${p.hue}, 100%, 55%, 0.85)`;
+            ctx.shadowColor = "#FB923C";
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, Math.max(2, p.r), 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (id === "espeon") {
+          const cx = w / 2;
+          const cy = h * 0.48;
+          const maxR = 175;
+          const ringSpacing = 22;
+          const offset = (elapsed * 0.14) % (ringSpacing * 2);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+          ctx.clip();
+
+          for (let r = maxR + ringSpacing * 2; r > 0; r -= ringSpacing) {
+            const radius = r - offset;
+            if (radius <= 0) continue;
+            const isWhite = Math.floor(r / ringSpacing) % 2 === 0;
+            ctx.fillStyle = isWhite ? "rgba(255, 255, 255, 0.32)" : "rgba(12, 7, 22, 0.65)";
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.strokeStyle = "rgba(232, 121, 249, 0.7)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, maxR - 1, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (id === "umbreon") {
+          const moonX = w * 0.5;
+          const moonY = h * 0.22;
+          ctx.save();
+          ctx.fillStyle = "#FACC15";
+          ctx.shadowColor = "#FACC15";
+          ctx.shadowBlur = 24;
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.beginPath();
+          ctx.arc(moonX + 14, moonY - 8, 28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          for (let wave = 0; wave < 4; wave++) {
+            const waveR = ((elapsed * 0.26 + wave * 95) % 420) + 20;
+            ctx.strokeStyle = wave % 2 === 0 ? "rgba(139, 92, 246, 0.85)" : "rgba(250, 204, 21, 0.7)";
+            ctx.shadowColor = "#7C3AED";
+            ctx.shadowBlur = 18;
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(w / 2, h * 0.45, waveR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            ctx.fillStyle = p.gold ? "#FACC15" : "#4C1D95";
+            ctx.shadowColor = p.gold ? "#FACC15" : "#A78BFA";
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (id === "leafeon") {
+          const treeCount = 7;
+          const growHeight = Math.min(1, progress * 2.2) * 140;
+          for (let t = 0; t < treeCount; t++) {
+            const tx = (w / (treeCount + 1)) * (t + 1);
+            ctx.strokeStyle = "#22C55E";
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(tx, h);
+            ctx.lineTo(tx, h - growHeight);
+            ctx.stroke();
+
+            ctx.fillStyle = "#4ADE80";
+            ctx.beginPath();
+            ctx.arc(tx, h - growHeight, 26, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          particles.forEach(p => {
+            p.y += p.vy;
+            p.sway += 0.06;
+            const px = p.x + Math.sin(p.sway) * 18;
+            if (p.isFlower) {
+              ctx.fillStyle = "#F472B6";
+              for (let a = 0; a < 5; a++) {
+                const ang = (a * Math.PI * 2) / 5;
+                ctx.beginPath();
+                ctx.arc(px + Math.cos(ang) * 6, p.y + Math.sin(ang) * 6, 4, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.fillStyle = "#FACC15";
+              ctx.beginPath();
+              ctx.arc(px, p.y, 3.5, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = "#4ADE80";
+              ctx.beginPath();
+              ctx.ellipse(px, p.y, p.size * 0.7, p.size * 0.35, Math.sin(p.sway), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        } else if (id === "glaceon") {
+          particles.forEach(p => {
+            p.y += p.vy;
+            p.rot += 0.03;
+            if (p.y > h) p.y = -25;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = "#A5F3FC";
+            ctx.shadowColor = "#22D3EE";
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(0, -p.size);
+            ctx.lineTo(p.size * 0.45, 0);
+            ctx.lineTo(0, p.size);
+            ctx.lineTo(-p.size * 0.45, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          });
+        } else if (id === "sylveon") {
+          for (let r = 0; r < 3; r++) {
+            ctx.strokeStyle = r % 2 === 0 ? "rgba(244, 114, 182, 0.55)" : "rgba(103, 232, 249, 0.55)";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 24) {
+              const y = h * (0.28 + r * 0.22) + Math.sin(x * 0.012 + elapsed * 0.008 + r) * 38;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.wave += 0.08;
+            const py = p.y + Math.sin(p.wave) * 22;
+            if (p.x > w + 20) p.x = -20;
+            ctx.fillStyle = p.pink ? "#F9A8D4" : "#A5F3FC";
+            ctx.shadowColor = p.pink ? "#F472B6" : "#22D3EE";
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(p.x, py - p.size);
+            ctx.lineTo(p.x + p.size * 0.3, py - p.size * 0.3);
+            ctx.lineTo(p.x + p.size, py);
+            ctx.lineTo(p.x + p.size * 0.3, py + p.size * 0.3);
+            ctx.lineTo(p.x, py + p.size);
+            ctx.lineTo(p.x - p.size * 0.3, py + p.size * 0.3);
+            ctx.lineTo(p.x - p.size, py);
+            ctx.lineTo(p.x - p.size * 0.3, py - p.size * 0.3);
+            ctx.closePath();
+            ctx.fill();
+          });
+        }
+
+        ctx.restore();
+        animFrameId = requestAnimationFrame(frame);
+      }
+
+      animFrameId = requestAnimationFrame(frame);
+    }
+
+    updateCounter();
+    renderDex();
+  </script>
+
+</body>
+</html>
