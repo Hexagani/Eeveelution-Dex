@@ -32,7 +32,6 @@
       overflow-x: hidden;
     }
 
-    /* High-Contrast Keyboard Focus Outlines (Accessibility) */
     button:focus-visible,
     a:focus-visible,
     summary:focus-visible,
@@ -41,7 +40,6 @@
       outline-offset: 3px;
     }
 
-    /* Full-Screen Elemental Effect Canvas */
     #fx-canvas {
       position: fixed;
       inset: 0;
@@ -51,7 +49,6 @@
       z-index: 1200;
     }
 
-    /* Cross-Site Studio Nav Bar */
     .studio-nav {
       background: #0B0812;
       border-bottom: 1px solid var(--border-subtle);
@@ -97,7 +94,6 @@
       color: var(--accent-cyan);
     }
 
-    /* Sticky Mobile Header */
     header {
       position: sticky;
       top: 0;
@@ -154,7 +150,6 @@
       transition: all 0.4s ease;
     }
 
-    /* Color Shift When All 9 Are Caught */
     .dex-counter.complete {
       background: linear-gradient(135deg, #FACC15 0%, #F472B6 50%, #A855F7 100%);
       border-color: #FEF08A;
@@ -163,7 +158,6 @@
       transform: scale(1.06);
     }
 
-    /* Two-Tap Destructive Safeguard Button */
     .reset-btn {
       background: rgba(239, 68, 68, 0.14);
       border: 1px solid rgba(248, 113, 113, 0.55);
@@ -217,9 +211,6 @@
       50% { transform: scale(1.05); }
     }
 
-    /* ============================================================
-       TOP HERO BANNER — WIDE RESPONSIVE GROUP GIF
-       ============================================================ */
     .group-banner {
       margin: 18px 16px 6px;
       background: linear-gradient(135deg, #1E1336 0%, #2C184D 50%, #17122B 100%);
@@ -241,7 +232,6 @@
       margin-bottom: 10px;
     }
 
-    /* Responsive Wide Hero GIF (Scales for Mobile -> Wide Banner on Tablet/Desktop) */
     .featured-gif-wrap {
       display: flex;
       justify-content: center;
@@ -271,12 +261,10 @@
       }
     }
 
-    /* Controls Section */
     .controls {
       padding: 16px;
     }
 
-    /* Sleek Glare Mode Switcher */
     .mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -411,7 +399,6 @@
       background: var(--card-elevated);
     }
 
-    /* Responsive Card Grid */
     .dex-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -435,4 +422,734 @@
     .eevee-card:hover,
     .eevee-card.touch-active {
       transform: translateY(-6px) scale(1.01);
-      border-color: var(--type-color, var
+      border-color: var(--type-color, var(--accent-cyan));
+      background: linear-gradient(165deg, var(--type-tint, rgba(139, 92, 246, 0.16)) 0%, var(--card-surface) 75%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 22px var(--type-glow, rgba(139, 92, 246, 0.35));
+    }
+
+    .eevee-card.caught {
+      border-color: var(--type-color, var(--accent-cyan));
+      box-shadow: 0 0 18px var(--type-glow, rgba(139, 92, 246, 0.28));
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .type-badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--type-color, #FFFFFF);
+      border: 1px solid var(--type-color, var(--border-subtle));
+    }
+
+    .catch-order-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      margin-left: 6px;
+    }
+
+    .track-btn {
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 2;
+    }
+
+    .track-btn:hover {
+      border-color: var(--type-color);
+      color: #FFFFFF;
+    }
+
+    .eevee-card.caught .track-btn {
+      background: var(--type-color, var(--accent-cyan));
+      color: #110D1B;
+      border-color: transparent;
+      box-shadow: 0 0 12px var(--type-glow);
+    }
+
+    .name-sprite-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      min-height: 82px;
+    }
+
+    .eevee-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: #FFFFFF;
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+    }
+
+    .trick-caption {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--type-color);
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .eevee-card:hover .eevee-name,
+    .eevee-card.touch-active .eevee-name {
+      color: var(--type-color);
+      text-shadow: 0 0 14px var(--type-glow);
+    }
+
+    .sprite-stage {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--type-tint) 0%, transparent 72%);
+      flex-shrink: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card-fx-canvas {
+      position: absolute;
+      inset: -16px;
+      width: 124px;
+      height: 124px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .poke-sprite {
+      position: relative;
+      z-index: 2;
+      max-width: 74px;
+      max-height: 74px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+      animation: cardIdleBob 3.1s ease-in-out infinite;
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+    @keyframes cardIdleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .eevee-card[data-id="eevee"]:hover .poke-sprite,
+    .eevee-card[data-id="eevee"].touch-active .poke-sprite {
+      animation: trickEeveeSwift 0.9s ease-in-out infinite;
+      filter: drop-shadow(0 0 16px #FACC15);
+    }
+    @keyframes trickEeveeSwift {
+      0% { transform: translateY(0) rotate(0deg) scale(1.1); }
+      40% { transform: translateY(-14px) rotate(180deg) scale(1.2); }
+      80% { transform: translateY(-3px) rotate(360deg) scale(1.12); }
+      100% { transform: translateY(0) rotate(360deg) scale(1.1); }
+    }
+
+    .eevee-card[data-id="vaporeon"]:hover .poke-sprite,
+    .eevee-card[data-id="vaporeon"].touch-active .poke-sprite {
+      animation: trickVaporeonMelt 1.2s ease-in-out infinite;
+      filter: drop-shadow(0 0 16px #38BDF8);
+    }
+    @keyframes trickVaporeonMelt {
+      0%, 100% { transform: scaleX(1.08) scaleY(1.08) translateY(0); opacity: 1; }
+      45% { transform: scaleX(1.28) scaleY(0.82) translateY(5px); opacity: 0.7; }
+      80% { transform: scaleX(0.95) scaleY(1.18) translateY(-10px); opacity: 0.95; }
+    }
+
+    .eevee-card[data-id="jolteon"]:hover .poke-sprite,
+    .eevee-card[data-id="jolteon"].touch-active .poke-sprite {
+      animation: trickJolteonZip 0.4s linear infinite;
+      filter: drop-shadow(0 0 18px #FACC15);
+    }
+    @keyframes trickJolteonZip {
+      0%, 100% { transform: translate(0, 0) scale(1.12); }
+      25% { transform: translate(-10px, -5px) skewX(-12deg) scale(1.15); }
+      55% { transform: translate(10px, -6px) skewX(12deg) scale(1.15); }
+      80% { transform: translate(-4px, 3px) scale(1.12); }
+    }
+
+    .eevee-card[data-id="flareon"]:hover .poke-sprite,
+    .eevee-card[data-id="flareon"].touch-active .poke-sprite {
+      animation: trickFlareonCharge 0.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px #FB923C);
+    }
+    @keyframes trickFlareonCharge {
+      0%, 100% { transform: scale(1.06) translateY(0); }
+      30% { transform: scale(0.94, 1.16) translateY(-4px); }
+      65% { transform: scale(1.25, 1.18) translateY(-11px); }
+    }
+
+    .eevee-card[data-id="espeon"]:hover .poke-sprite,
+    .eevee-card[data-id="espeon"].touch-active .poke-sprite {
+      animation: trickEspeonGemPulse 1.6s ease-in-out infinite;
+      filter: drop-shadow(0 -6px 12px #F43F5E) drop-shadow(0 0 14px #E879F9);
+    }
+    @keyframes trickEspeonGemPulse {
+      0%, 100% { transform: translateY(-3px) scale(1.06); }
+      50% { transform: translateY(-9px) scale(1.11); }
+    }
+
+    .eevee-card[data-id="umbreon"]:hover .poke-sprite,
+    .eevee-card[data-id="umbreon"].touch-active .poke-sprite {
+      animation: trickUmbreonPounce 1.15s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+      filter: drop-shadow(0 0 18px #FACC15) drop-shadow(0 0 10px #A78BFA);
+    }
+    @keyframes trickUmbreonPounce {
+      0%, 100% { transform: translateY(0) scale(1.08); }
+      30% { transform: translateY(5px) scaleX(1.18) scaleY(0.86); }
+      65% { transform: translateY(-15px) translateX(5px) rotate(-6deg) scale(1.2); }
+    }
+
+    .eevee-card[data-id="leafeon"]:hover .poke-sprite,
+    .eevee-card[data-id="leafeon"].touch-active .poke-sprite {
+      animation: trickLeafeonSlash 1.1s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px #4ADE80);
+    }
+    @keyframes trickLeafeonSlash {
+      0%, 100% { transform: rotate(0deg) translateY(0) scale(1.1); }
+      45% { transform: rotate(-24deg) translateY(-14px) scale(1.18); }
+      70% { transform: rotate(18deg) translateY(-4px) scale(1.15); }
+    }
+
+    .eevee-card[data-id="glaceon"]:hover .poke-sprite,
+    .eevee-card[data-id="glaceon"].touch-active .poke-sprite {
+      animation: trickGlaceonPirouette 1.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px #67E8F9);
+    }
+    @keyframes trickGlaceonPirouette {
+      0%, 100% { transform: perspective(220px) rotateY(0deg) translateY(0) scale(1.1); }
+      50% { transform: perspective(220px) rotateY(180deg) translateY(-10px) scale(1.18); }
+    }
+
+    .eevee-card[data-id="sylveon"]:hover .poke-sprite,
+    .eevee-card[data-id="sylveon"].touch-active .poke-sprite {
+      animation: trickSylveonRibbon 1.3s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px #F472B6);
+    }
+    @keyframes trickSylveonRibbon {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1.1); }
+      40% { transform: translateY(-16px) rotate(-14deg) scale(1.2); }
+      75% { transform: translateY(-8px) rotate(12deg) scale(1.15); }
+    }
+
+    .evo-method {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .tip-box {
+      background: var(--bg-canvas);
+      border-left: 3px solid var(--type-color, var(--accent-purple));
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tip-box strong {
+      color: #FFFFFF;
+    }
+
+    .bottom-squad-section {
+      margin: 24px 16px 0;
+      background: linear-gradient(135deg, #1E1336 0%, #2C184D 50%, #17122B 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .group-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .group-squad {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      min-height: 86px;
+    }
+
+    .squad-member {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .squad-member img {
+      height: 62px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+      animation: bannerSway 3.6s ease-in-out infinite;
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+    .squad-member:nth-child(even) img {
+      animation-delay: 0.8s;
+    }
+
+    .squad-member.eevee-center img {
+      height: 74px;
+      filter: drop-shadow(0 0 12px rgba(234, 179, 8, 0.65));
+    }
+
+    @keyframes bannerSway {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.03); }
+    }
+
+    .squad-member:hover img {
+      animation: bannerGreet 0.7s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 16px var(--member-color, #22D3EE));
+    }
+
+    @keyframes bannerGreet {
+      0% { transform: translateY(-4px) rotate(-5deg) scale(1.12); }
+      100% { transform: translateY(-12px) rotate(5deg) scale(1.18); }
+    }
+
+    .squad-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 4px;
+      transition: color 0.2s ease;
+    }
+
+    .squad-member:hover .squad-label {
+      color: #FFFFFF;
+    }
+
+    .finale-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(24, 15, 44, 0.86) 0%, rgba(8, 5, 16, 0.94) 100%);
+      backdrop-filter: blur(6px);
+      z-index: 1100;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 16px 34px;
+      overflow: hidden;
+    }
+
+    .finale-overlay.open {
+      display: flex;
+    }
+
+    .finale-hud {
+      text-align: center;
+      z-index: 1150;
+      max-width: 720px;
+    }
+
+    .finale-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .finale-headline {
+      font-size: 28px;
+      font-weight: 900;
+      color: #FFFFFF;
+      text-shadow: 0 0 20px rgba(139, 92, 246, 0.7);
+      margin-bottom: 4px;
+    }
+
+    .finale-talent-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: #FACC15;
+      min-height: 24px;
+    }
+
+    .free-run-stage {
+      position: relative;
+      width: 100vw;
+      height: 320px;
+      perspective: 900px;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    .stage-horizon {
+      position: absolute;
+      bottom: 24px;
+      width: 120vw;
+      height: 110px;
+      background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.28) 0%, transparent 70%);
+      transform: rotateX(72deg);
+      pointer-events: none;
+    }
+
+    .free-runner {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      will-change: transform, left, opacity;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .free-runner img {
+      height: 82px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.75));
+      animation: sprintStride 0.38s ease-in-out infinite alternate;
+    }
+
+    @keyframes sprintStride {
+      0% { transform: translateY(0px) rotate(-4deg); }
+      100% { transform: translateY(-11px) rotate(4deg); }
+    }
+
+    .free-runner-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: #FFFFFF;
+      text-shadow: 0 2px 8px #000000;
+      margin-top: 4px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .free-runner.performing {
+      z-index: 30;
+      opacity: 1 !important;
+      transform: translate3d(0px, -18px, 180px) scale(1.65) !important;
+    }
+
+    .free-runner.performing img {
+      filter: drop-shadow(0 0 24px var(--runner-color, #22D3EE)) drop-shadow(0 14px 16px rgba(0, 0, 0, 0.8));
+    }
+
+    .free-runner.squad-sprint {
+      opacity: 1 !important;
+      animation: crossScreenSprint 4.8s linear infinite;
+    }
+
+    @keyframes crossScreenSprint {
+      0% {
+        transform: translate3d(-62vw, var(--lane-y, 0px), var(--lane-z, 0px)) scale(1.1);
+      }
+      50% {
+        transform: translate3d(0vw, calc(var(--lane-y, 0px) - 12px), calc(var(--lane-z, 0px) + 70px)) scale(1.25);
+      }
+      100% {
+        transform: translate3d(62vw, var(--lane-y, 0px), var(--lane-z, 0px)) scale(1.1);
+      }
+    }
+
+    .close-finale-btn {
+      z-index: 1150;
+      background: var(--accent-purple);
+      color: #FFFFFF;
+      border: 1.5px solid var(--accent-cyan);
+      padding: 11px 24px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    }
+
+    .cross-link-card {
+      margin: 24px 16px 0;
+      background: linear-gradient(135deg, #1E1233 0%, #2B1238 100%);
+      border: 1.5px solid var(--accent-purple);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      position: relative;
+      z-index: 10;
+    }
+
+    .cross-link-card h3 {
+      font-size: 18px;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    .cross-link-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cross-btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .studio-btn {
+      display: inline-block;
+      background: #7C3AED;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-purple);
+      cursor: pointer;
+      pointer-events: auto;
+      transition: all 0.2s ease;
+    }
+
+    .studio-btn:hover {
+      background: #5B21B6;
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.5);
+    }
+
+    .studio-btn.outline {
+      background: transparent;
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .case-study-drawer {
+      margin: 18px 16px 0;
+      background: var(--card-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 18px;
+      transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.2s ease;
+    }
+
+    .case-study-drawer summary {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.25s ease;
+    }
+
+    .case-study-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .case-study-drawer summary::after {
+      content: "+ Expand";
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: color 0.25s ease;
+    }
+
+    .case-study-drawer:hover {
+      background: linear-gradient(135deg, #251B42 0%, #1B2A4A 100%);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .case-study-drawer:hover summary,
+    .case-study-drawer:hover summary::after {
+      color: #67E8F9;
+    }
+
+    .case-study-drawer[open] {
+      background: linear-gradient(145deg, #2B143D 0%, #1E1535 100%);
+      border-color: #F472B6;
+      box-shadow: 0 0 24px rgba(244, 114, 182, 0.35);
+    }
+
+    .case-study-drawer[open] summary {
+      color: #FACC15;
+    }
+
+    .case-study-drawer[open] summary::after {
+      content: "− Collapse";
+      color: #F9A8D4;
+    }
+
+    .case-study-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .cs-item {
+      background: var(--bg-canvas);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cs-item strong {
+      display: block;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 16px 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      #fx-canvas {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <div class="finale-overlay" id="finale-overlay" role="dialog" aria-modal="true" aria-labelledby="finale-headline">
+    <div class="finale-hud">
+      <div class="finale-kicker" id="finale-mode-kicker">All 9 Caught &bull; 3D Squad Talent Parade</div>
+      <h2 class="finale-headline" id="finale-headline">Full Squad Assembled!</h2>
+      <p class="finale-talent-label" id="finale-talent-label">Running in your exact catch order...</p>
+    </div>
+
+    <div class="free-run-stage" id="free-run-stage">
+      <div class="stage-horizon"></div>
+    </div>
+
+    <button class="close-finale-btn" onclick="closeFinale()">Back to Eeveelution Dex</button>
+  </div>
+
+  <nav class="studio-nav" aria-label="Portfolio Navigation">
+    <div class="studio-nav-inner">
+      <span class="studio-tag">💜 Codename:Chaotix Interactive Lab</span>
+      <div class="studio-links">
+        <a href="https://github.com/hexagani">Main Portfolio (GitHub)</a>
+        <a href="https://hexagani.github.io/Codename-BTS/">Codename:BTS Live &rarr;</a>
+      </div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="container header-top">
+      <div>
+        <h1>Eeveelution Dex</h1>
+        <p class="subtitle" id="mode-subtitle">Tracking: <strong>Mainline Console</strong> &bull; Hover or tap sprites for elemental tricks</p>
+      </div>
+      <div class="header-actions">
+        <button class="replay-btn" id="replay-finale-btn" onclick="startOrderedFinale()">Replay 3D Squad Run ✨</button>
+        <div class="dex-counter" id="dex-counter" aria-live="polite">0 / 9 Caught</div>
+        <button class="reset-btn" id="reset-btn" onclick="handleResetClick()" title="Unselect all caught Pokémon for the active game mode">Start Over</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="group-banner" aria-label="OG Eevee and All 8 Eeveelutions">
+      <div class="group-kicker">OG Eevee &amp; All 8 Evolutions &bull; Complete Family Lineup</div>
+      <div class="featured-gif-wrap">
+        <img
+          src="https://i.pinimg.com/originals/77/c5/60/77c56019a89538041056c64879f7910e.gif"
+          alt="All Eeveelutions Group Animated GIF"
+          class="featured-group-gif"
+          onerror="this.parentElement.style.display='none'"
+        >
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Game Mode and Category Filters">
+      <div class="mode-switch" role="group" aria-label="Select Game Mode">
+        <button class="mode-btn active" id="btn-console" onclick="setGameMode('console')">Mainline Console</button>
+        <button class="mode-btn" id="btn-go" onclick="setGameMode('go')">Pokémon GO</button>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filter by Evolution Method">
+        <button class="filter-pill active" onclick="setFilter('all', this)">All (9)</button>
+        <button class="filter-pill" onclick="setFilter('starter', this)">OG Starter (1)</button>
+        <button class="filter-pill" onclick="setFilter('stone', this)">Evolution Stones (3)</button>
+        <button class="filter-pill" onclick="setFilter('friendship', this)">Friendship &amp; Buddy (3)</button>
+        <button class="filter-pill" onclick="setFilter('special', this)">Special / Lure (2)</button>
+      </div>
+    </section>
+
+    <section class="dex-grid" id="dex-grid" aria-label="Eeveelution Evolution Cards"></section>
+
+    <section class="bottom-squad-section" aria-label="Interactive Eeveelution Family Lineup">
+      <div class="group-kicker">The Complete 9-Pokémon Squad</div>
+      <p class="group-hint">Hover over any of the 9 sprites below to say hello!</p>
+      <div class="group-squad">
+        <div class="squad-member" style="--member-color: #38BDF8;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/vaporeon.gif" alt="Vaporeon 3D" onerror="handleSpriteError(this, '#38BDF8')">
+          <span class="squad-label">Vaporeon</span>
+        </div>
+        <div class="squad-member" style="--member-color: #FACC15;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/jolteon.gif" alt="Jolteon 3D" onerror="handleSpriteError(this, '#FACC15')">
+          <span class="squad-label">Jolteon</span>
+        </div>
+        <div class="squad-member" style="--member-color: #FB923C;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/flareon.gif" alt="Flareon 3D" onerror="handleSpriteError(this, '#FB923C')">
+          <span class="squad-label">Flareon</span>
+        </div>
+        <div class="squad-member" style="--member-color: #E879F9;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/espeon.gif" alt="Espeon 3D" onerror="handleSpriteError(this, '#E879F9')">
+          <span class="squad-label">Espeon</span>
+        </div>
+        <div class="squad-member eevee-center" style="--member-color: #EAB308;">
+          <img src="https://play.pokemonshowdown.com/sprites/ani/eevee.gif" alt="OG Eevee 3D" onerror="handleSpriteError(this, '#EAB308')">
+          <span class="squad-label">OG Eevee</span>
+        </div>
+        <div class="squad-member" style="--member-color
